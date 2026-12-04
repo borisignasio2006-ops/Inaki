@@ -9,17 +9,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.inaki.ui.EstadoApp
-import com.example.inaki.ui.navegacion.Pantalla
-import com.example.inaki.ui.theme.InakiTheme
+import com.example.inaki.ui.viewmodel.SesionViewModel
 
 @Composable
-fun LoginScreen(estado: EstadoApp) {
+fun LoginScreen(sesionViewModel: SesionViewModel) {
     var correo by remember { mutableStateOf("") }
     var clave by remember { mutableStateOf("") }
+    val state by sesionViewModel.uiState.collectAsState()
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -71,7 +69,7 @@ fun LoginScreen(estado: EstadoApp) {
 
             Button(
                 onClick = {
-                    estado.iniciarSesion(correo, clave)
+                    sesionViewModel.iniciarSesion(correo, clave)
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -82,7 +80,7 @@ fun LoginScreen(estado: EstadoApp) {
 
             OutlinedButton(
                 onClick = {
-                    estado.pantallaActual = Pantalla.Registro
+                    sesionViewModel.irARegistro()
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -104,36 +102,32 @@ fun LoginScreen(estado: EstadoApp) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Button(
-                    onClick = { estado.iniciarSesion("ana@inaki.bo", "1234") },
+                    onClick = { sesionViewModel.iniciarSesion("ana@inaki.bo", "1234") },
                     modifier = Modifier.weight(1.0f),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
                 ) {
                     Text("Ana", fontSize = 12.sp)
                 }
                 Button(
-                    onClick = { estado.iniciarSesion("carlos@inaki.bo", "1234") },
+                    onClick = { sesionViewModel.iniciarSesion("carlos@inaki.bo", "1234") },
                     modifier = Modifier.weight(1.0f),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
                 ) {
                     Text("Carlos", fontSize = 12.sp)
                 }
                 Button(
-                    onClick = { estado.iniciarSesion("admin@inaki.bo", "admin") },
+                    onClick = { sesionViewModel.iniciarSesion("admin@inaki.bo", "admin") },
                     modifier = Modifier.weight(1.0f),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
                 ) {
                     Text("Admin", fontSize = 12.sp)
                 }
             }
-        }
-    }
-}
 
-@Preview(showBackground = true)
-@Composable
-fun LoginScreenPreview() {
-    InakiTheme {
-        val estado = remember { EstadoApp() }
-        LoginScreen(estado = estado)
+            if (state.mensaje != null) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(text = state.mensaje!!, color = MaterialTheme.colorScheme.error)
+            }
+        }
     }
 }

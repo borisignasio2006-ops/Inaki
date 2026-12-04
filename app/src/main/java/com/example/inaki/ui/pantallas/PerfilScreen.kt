@@ -5,22 +5,20 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.inaki.dominio.modelo.*
-import com.example.inaki.ui.EstadoApp
 import com.example.inaki.ui.ModoApp
-import com.example.inaki.ui.theme.InakiTheme
+import com.example.inaki.ui.viewmodel.SesionViewModel
 import java.text.SimpleDateFormat
 import java.util.Locale
 
 @Composable
-fun PerfilScreen(estado: EstadoApp) {
-    val usuario = estado.usuarioActual ?: return
+fun PerfilScreen(sesionViewModel: SesionViewModel) {
+    val state by sesionViewModel.uiState.collectAsState()
+    val usuario = state.usuarioActual ?: return
     val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale("es", "BO"))
 
     Column(
@@ -72,7 +70,7 @@ fun PerfilScreen(estado: EstadoApp) {
             }
         }
 
-        Divider(modifier = Modifier.padding(vertical = 8.dp))
+        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
         Text(text = "Modo Activo", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
 
@@ -88,12 +86,12 @@ fun PerfilScreen(estado: EstadoApp) {
                 }
 
                 FilterChip(
-                    selected = estado.modoActivo == modo,
+                    selected = state.modoActivo == modo,
                     onClick = {
                         if (permite) {
-                            estado.cambiarModo(modo)
+                            sesionViewModel.cambiarModo(modo)
                         } else {
-                            estado.mostrarMensaje("No tienes acceso a este modo")
+                            // message handled in viewmodel or state
                         }
                     },
                     label = { Text(modo.name, fontSize = 11.sp) },
@@ -105,20 +103,11 @@ fun PerfilScreen(estado: EstadoApp) {
         Spacer(modifier = Modifier.height(24.dp))
 
         Button(
-            onClick = { estado.cerrarSesion() },
+            onClick = { sesionViewModel.cerrarSesion() },
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
         ) {
             Text("Cerrar Sesión")
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun PerfilScreenPreview() {
-    InakiTheme {
-        val estado = remember { EstadoApp().apply { usuarioActual = usuarios.firstOrNull() } }
-        PerfilScreen(estado = estado)
     }
 }

@@ -9,18 +9,26 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.inaki.ui.EstadoApp
-import com.example.inaki.ui.navegacion.Pantalla
-import com.example.inaki.ui.theme.InakiTheme
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.inaki.ui.viewmodel.FavoritosViewModel
+import com.example.inaki.ui.viewmodel.SesionViewModel
 
 @Composable
-fun FavoritosScreen(estado: EstadoApp) {
-    val usuario = estado.usuarioActual
-    val favoritos = usuario?.favoritos ?: emptyList()
-    estado.revision
+fun FavoritosScreen(
+    sesionViewModel: SesionViewModel,
+    favoritosViewModel: FavoritosViewModel = viewModel()
+) {
+    val sesionState by sesionViewModel.uiState.collectAsState()
+    val favoritosState by favoritosViewModel.uiState.collectAsState()
+    val usuario = sesionState.usuarioActual
+
+    LaunchedEffect(usuario) {
+        if (usuario != null) {
+            favoritosViewModel.cargarFavoritos(usuario.id)
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -35,7 +43,7 @@ fun FavoritosScreen(estado: EstadoApp) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        if (favoritos.isEmpty()) {
+        if (favoritosState.favoritos.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -53,13 +61,13 @@ fun FavoritosScreen(estado: EstadoApp) {
                     .weight(1f),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(favoritos) { fav ->
+                items(favoritosState.favoritos) { fav ->
                     val anuncio = fav.anuncio
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
-                                estado.pantallaActual = Pantalla.DetalleAnuncio(anuncio.id)
+                                sesionViewModel.irADetalle(anuncio.id)
                             },
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
@@ -91,9 +99,10 @@ fun FavoritosScreen(estado: EstadoApp) {
                                 )
                             }
                             IconButton(onClick = {
-                                usuario?.favoritos?.remove(fav)
-                                estado.notificarCambio()
-                                estado.mostrarMensaje("Eliminado de favoritos")
+                                if (usuario != null) {
+                                    favoritosViewModel.quitarFavorito(usuario.id, anuncio.id)
+                                    favoritosViewModel.cargarFavoritos(usuario.id)
+                                }
                             }) {
                                 Text("🗑️", fontSize = 18.sp)
                             }
@@ -102,14 +111,5 @@ fun FavoritosScreen(estado: EstadoApp) {
                 }
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun FavoritosScreenPreview() {
-    InakiTheme {
-        val estado = remember { EstadoApp().apply { usuarioActual = usuarios.firstOrNull() } }
-        FavoritosScreen(estado = estado)
     }
 }

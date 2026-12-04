@@ -1,18 +1,15 @@
 package com.example.inaki.dominio.servicios
 
-import com.example.inaki.dominio.abstracciones.IRepositorio
-import com.example.inaki.dominio.modelo.Anuncio
-import com.example.inaki.dominio.modelo.Favorito
-import com.example.inaki.dominio.modelo.Usuario
+import com.example.inaki.dominio.abstracciones.IFavoritoRepositorio
 
 class ServicioFavoritos(
-    private val repositorio: IRepositorio<Favorito>
+    private val repositorio: IFavoritoRepositorio
 ) {
-    fun guardar(usuario: Usuario, anuncio: Anuncio) {
-        TODO("Fase de lógica")
+    suspend fun guardar(usuarioId: Int, anuncioId: Int) {
+        repositorio.agregar(usuarioId, anuncioId)
     }
 
-    fun quitar(usuario: Usuario, anuncio: Anuncio) {
-        TODO("Fase de lógica")
+    suspend fun quitar(usuarioId: Int, anuncioId: Int) {
+        repositorio.quitar(usuarioId, anuncioId)
     }
 }

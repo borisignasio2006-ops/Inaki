@@ -11,17 +11,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.inaki.dominio.enums.TipoAnunciante
-import com.example.inaki.ui.EstadoApp
-import com.example.inaki.ui.navegacion.Pantalla
-import com.example.inaki.ui.theme.InakiTheme
+import com.example.inaki.ui.viewmodel.SesionViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RegistroScreen(estado: EstadoApp) {
+fun RegistroScreen(sesionViewModel: SesionViewModel) {
     var nombre by remember { mutableStateOf("") }
     var correo by remember { mutableStateOf("") }
     var telefono by remember { mutableStateOf("") }
@@ -29,12 +26,14 @@ fun RegistroScreen(estado: EstadoApp) {
     var quierePublicar by remember { mutableStateOf(false) }
     var tipoAnunciante by remember { mutableStateOf(TipoAnunciante.PROPIETARIO) }
 
+    val state by sesionViewModel.uiState.collectAsState()
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Crear Cuenta") },
                 navigationIcon = {
-                    IconButton(onClick = { estado.pantallaActual = Pantalla.Login }) {
+                    IconButton(onClick = { sesionViewModel.irALogin() }) {
                         Text("❌", fontSize = 18.sp)
                     }
                 }
@@ -123,7 +122,7 @@ fun RegistroScreen(estado: EstadoApp) {
 
             Button(
                 onClick = {
-                    estado.registrarUsuario(
+                    sesionViewModel.registrar(
                         nombre = nombre,
                         correo = correo,
                         telefono = telefono,
@@ -136,15 +135,11 @@ fun RegistroScreen(estado: EstadoApp) {
             ) {
                 Text("Registrarse")
             }
-        }
-    }
-}
 
-@Preview(showBackground = true)
-@Composable
-fun RegistroScreenPreview() {
-    InakiTheme {
-        val estado = remember { EstadoApp() }
-        RegistroScreen(estado = estado)
+            if (state.mensaje != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(text = state.mensaje!!, color = MaterialTheme.colorScheme.error)
+            }
+        }
     }
 }

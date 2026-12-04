@@ -1,19 +1,18 @@
 package com.example.inaki.dominio.servicios
 
-import com.example.inaki.dominio.abstracciones.IRepositorio
-import com.example.inaki.dominio.enums.MotivoReporte
-import com.example.inaki.dominio.modelo.Anuncio
+import com.example.inaki.dominio.abstracciones.IReporteRepositorio
+import com.example.inaki.dominio.enums.EstadoReporte
 import com.example.inaki.dominio.modelo.Reporte
-import com.example.inaki.dominio.modelo.Usuario
 
 class ServicioReportes(
-    private val repositorio: IRepositorio<Reporte>
+    private val repositorio: IReporteRepositorio
 ) {
-    fun denunciar(usuario: Usuario, anuncio: Anuncio, motivo: MotivoReporte): Reporte {
-        TODO("Fase de lógica")
+    suspend fun denunciar(usuarioId: Int, reporte: Reporte): Int {
+        return repositorio.guardar(usuarioId, reporte)
     }
 
-    fun resolver(reporte: Reporte, decision: Boolean) {
-        TODO("Fase de lógica")
+    suspend fun resolver(reporteId: Int, decision: Boolean) {
+        val estado = if (decision) EstadoReporte.RESUELTO else EstadoReporte.DESCARTADO
+        repositorio.actualizarEstado(reporteId, estado)
     }
 }

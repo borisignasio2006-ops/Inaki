@@ -1,20 +1,22 @@
 package com.example.inaki.dominio.servicios
 
+import com.example.inaki.dominio.abstracciones.IConsultaRepositorio
 import com.example.inaki.dominio.abstracciones.INotificador
-import com.example.inaki.dominio.abstracciones.IRepositorio
-import com.example.inaki.dominio.modelo.Anuncio
+import com.example.inaki.dominio.enums.EstadoConsulta
 import com.example.inaki.dominio.modelo.Consulta
-import com.example.inaki.dominio.modelo.Usuario
 
 class ServicioConsultas(
-    private val repositorio: IRepositorio<Consulta>,
+    private val repositorio: IConsultaRepositorio,
     private val notificador: INotificador
 ) {
-    fun enviar(usuario: Usuario, anuncio: Anuncio, mensaje: String): Consulta {
-        TODO("Fase de lógica")
+    suspend fun enviar(usuarioId: Int, consulta: Consulta): Int {
+        val id = repositorio.guardar(usuarioId, consulta)
+        notificador.enviar("anunciante", "Nueva consulta sobre anuncio: ${consulta.mensaje}")
+        return id
     }
 
-    fun responder(consulta: Consulta, texto: String) {
-        TODO("Fase de lógica")
+    suspend fun responder(consultaId: Int, texto: String) {
+        repositorio.actualizarEstado(consultaId, EstadoConsulta.RESPONDIDA)
+        notificador.enviar("buscador", "Su consulta fue respondida: $texto")
     }
 }
