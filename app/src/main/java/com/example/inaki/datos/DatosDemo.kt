@@ -53,7 +53,7 @@ object DatosDemo {
         ).apply {
             roles.add(RolBuscador())
             val rolCarlos = RolAnunciante(TipoAnunciante.CORREDOR, true).apply {
-                plan = planes[2] // Profesional (destacado = true)
+                plan = planes[2] // Profesional
             }
             roles.add(rolCarlos)
         }
@@ -125,7 +125,8 @@ object DatosDemo {
             titulo = "Hermoso Departamento en Sopocachi",
             desc = "Amplio departamento de 3 dormitorios, iluminado, cerca de teleférico amarillo.",
             inmueble = Inmueble(201, TipoInmueble.DEPARTAMENTO, 120.0, 3, 2, true, true, "Gas domiciliario, expensas incluidas", Ubicacion(-16.5050, -68.1250, "Av. Arce #2345", false, zonas[2])).apply {
-                fotos.add(Foto(1, "demo://foto/1", 1, true))
+                fotos.add(Foto(1, "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600&q=80", 1, true))
+                fotos.add(Foto(2, "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=600&q=80", 2, false))
             },
             condicion = Alquiler(Moneda.BOB, "Pago adelantado", 3500.0, 3500.0, 12),
             propietario = ana,
@@ -137,19 +138,20 @@ object DatosDemo {
             titulo = "Habitación amoblada en Miraflores",
             desc = "Ideal estudiantes o profesionales, baño compartido, incluye internet y agua.",
             inmueble = Inmueble(202, TipoInmueble.HABITACION, 25.0, 1, 1, true, false, "Internet, agua, luz", Ubicacion(-16.5000, -68.1100, "Calle Honduras #450", false, zonas[5])).apply {
-                fotos.add(Foto(2, "demo://foto/2", 1, true))
+                fotos.add(Foto(3, "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?w=600&q=80", 1, true))
             },
             condicion = Alquiler(Moneda.BOB, "Mes de garantía", 1200.0, 1200.0, 6),
             propietario = ana,
             estadoDeseado = "Publicado"
         )
 
-        // 3. Carlos publica Casa Calacoto (Destacado por plan Profesional)
+        // 3. Carlos publica Casa Calacoto
         val cCasa = crearAnuncioItem(
             titulo = "Moderna Casa en Calacoto Sur",
             desc = "Residencia con 5 dormitorios, jardín amplio, parrillero y garaje para 4 vehículos.",
             inmueble = Inmueble(203, TipoInmueble.CASA, 450.0, 5, 5, false, true, "Todos los servicios", Ubicacion(-16.5400, -68.0800, "Calle 15 de Calacoto", false, zonas[1])).apply {
-                fotos.add(Foto(3, "demo://foto/3", 1, true))
+                fotos.add(Foto(4, "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&q=80", 1, true))
+                fotos.add(Foto(5, "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&q=80", 2, false))
             },
             condicion = Venta(Moneda.USD, "Papeles al día", 280000.0, true),
             propietario = carlos,
@@ -161,9 +163,21 @@ object DatosDemo {
             titulo = "Lote de Terreno en Achumani",
             desc = "Excelente terreno plano, ideal para condominio o casa familiar, zona residencial.",
             inmueble = Inmueble(204, TipoInmueble.TERRENO, 600.0, 0, 0, false, true, "Disponibilidad de acometidas", Ubicacion(-16.5250, -68.0750, "Urbanización Los Pinos", true, zonas[4])).apply {
-                fotos.add(Foto(4, "demo://foto/4", 1, true))
+                fotos.add(Foto(6, "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=600&q=80", 1, true))
             },
             condicion = Venta(Moneda.USD, "Escritura pública", 120000.0, false),
+            propietario = carlos,
+            estadoDeseado = "Publicado"
+        )
+
+        // 5. Carlos publica Depto San Miguel
+        crearAnuncioItem(
+            titulo = "Amplio Departamento en San Miguel",
+            desc = "Zona comercial y bancaria, 2 suites, living comedor con vista panorámica.",
+            inmueble = Inmueble(205, TipoInmueble.DEPARTAMENTO, 140.0, 2, 3, false, false, "Expensas bajas", Ubicacion(-16.5350, -68.0850, "Montenegro #890", false, zonas[3])).apply {
+                fotos.add(Foto(7, "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600&q=80", 1, true))
+            },
+            condicion = Anticretico(Moneda.USD, "Folio real al día", 55000.0, 24),
             propietario = carlos,
             estadoDeseado = "Publicado"
         )

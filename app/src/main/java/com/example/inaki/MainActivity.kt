@@ -9,16 +9,28 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import com.google.firebase.Firebase
+import com.google.firebase.appcheck.appCheck
+import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory
+import com.google.firebase.initialize
 import com.example.inaki.ui.EstadoApp
 import com.example.inaki.ui.navegacion.Pantalla
 import com.example.inaki.ui.pantallas.*
 import com.example.inaki.ui.theme.InakiTheme
+
 
 class MainActivity : ComponentActivity() {
     private val estadoApp: EstadoApp by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Initialize Firebase and install App Check Debug Provider for local development
+        Firebase.initialize(context = this)
+        Firebase.appCheck.installAppCheckProviderFactory(
+            DebugAppCheckProviderFactory.getInstance(),
+        )
+
         enableEdgeToEdge()
         setContent {
             InakiTheme {

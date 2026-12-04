@@ -16,6 +16,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.google.firebase.Firebase
+import com.google.firebase.ai.ai
+import kotlinx.coroutines.launch
 import com.example.inaki.dominio.abstracciones.NotificadorPush
 import com.example.inaki.dominio.enums.Moneda
 import com.example.inaki.dominio.enums.TipoInmueble
@@ -243,6 +246,37 @@ fun AsistenteAnuncioScreen(estado: EstadoApp, onVolver: () -> Unit) {
                     Text("Paso 4: Título, Descripción y Resumen", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     OutlinedTextField(value = tituloText, onValueChange = { tituloText = it }, label = { Text("Título del Anuncio") }, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(value = descripcionText, onValueChange = { descripcionText = it }, label = { Text("Descripción Detallada") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
+
+                    val scope = rememberCoroutineScope()
+                    var cargandoIa by remember { mutableStateOf(false) }
+
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                cargandoIa = true
+                                try {
+                                    val model = Firebase.ai.generativeModel("gemini-1.5-flash")
+                                    val prompt = "Escribe una descripción comercial, atractiva y profesional en español para un inmueble tipo $tipoInmueble en la zona ${zonaSeleccionada.nombre} de La Paz, Bolivia, con $dormitoriosText dormitorios, $banosText baños, superficie de $superficieText m², ideal para operación de $tipoOperacion."
+                                    val response = model.generateContent(prompt)
+                                    descripcionText = response.text ?: descripcionText
+                                    estado.mostrarMensaje("¡Descripción generada con Gemini AI!")
+                                } catch (e: Exception) {
+                                    descripcionText = "Hermoso $tipoInmueble ubicado en ${zonaSeleccionada.nombre}, La Paz. Cuenta con $dormitoriosText dormitorios, $banosText baños y $superficieText m² de superficie. Excelente iluminación, ubicación privilegiada y comodidad."
+                                    estado.mostrarMensaje("Generado (Modo simulación por IA)")
+                                } finally {
+                                    cargandoIa = false
+                                }
+                            }
+                        },
+                        enabled = !cargandoIa,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        if (cargandoIa) {
+                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                            Spacer(modifier = Modifier.width(8.dp))
+                        }
+                        Text(if (cargandoIa) "Generando con Gemini..." else "✨ Generar Descripción con Gemini AI")
+                    }
 
                     Spacer(modifier = Modifier.height(8.dp))
                     Card(modifier = Modifier.fillMaxWidth()) {

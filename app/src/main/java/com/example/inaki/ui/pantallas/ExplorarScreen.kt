@@ -265,19 +265,19 @@ fun ExplorarScreen(estado: EstadoApp) {
                             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
+                                val fotoPortada = anuncio.inmueble.fotos.firstOrNull { it.esPortada } ?: anuncio.inmueble.fotos.firstOrNull()
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.Top
                                 ) {
-                                    Box(
+                                    ImagenUrl(
+                                        url = fotoPortada?.url,
+                                        contentDescription = anuncio.titulo,
                                         modifier = Modifier
                                             .size(80.dp)
-                                            .background(MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.small),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text("Foto 1", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                                    }
+                                            .clip(MaterialTheme.shapes.small)
+                                    )
 
                                     Spacer(modifier = Modifier.width(12.dp))
 

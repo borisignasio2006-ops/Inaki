@@ -104,18 +104,13 @@ fun DetalleAnuncioScreen(estado: EstadoApp, anuncioId: Int) {
                     state = pagerState,
                     modifier = Modifier.fillMaxSize()
                 ) { page ->
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f * (page + 1))),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = if (fotos.isNotEmpty()) "Foto ${page + 1} (${fotos[page].url})" else "Sin fotos",
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
+                    val fotoUrl = if (fotos.isNotEmpty()) fotos[page].url else null
+                    ImagenUrl(
+                        url = fotoUrl,
+                        contentDescription = "Foto ${page + 1}",
+                        modifier = Modifier.fillMaxSize(),
+                        textoFallback = if (fotos.isNotEmpty()) "Foto ${page + 1}" else "Sin foto"
+                    )
                 }
             }
 

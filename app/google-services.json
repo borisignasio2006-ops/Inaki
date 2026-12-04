@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "239679983577",
+    "project_id": "inaki-25af3",
+    "storage_bucket": "inaki-25af3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:239679983577:android:764b76eb8ba70002cc53c8",
+        "android_client_info": {
+          "package_name": "com.example.inaki"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCNfvaYImC74HIQsLJOaAezRGDpJu7qLM4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
