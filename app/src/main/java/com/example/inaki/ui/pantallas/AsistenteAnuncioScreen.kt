@@ -17,7 +17,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.firebase.Firebase
-import com.google.firebase.ai.ai
+import com.google.firebase.vertexai.vertexAI
 import kotlinx.coroutines.launch
 import com.example.inaki.dominio.abstracciones.NotificadorPush
 import com.example.inaki.dominio.enums.Moneda
@@ -255,7 +255,7 @@ fun AsistenteAnuncioScreen(estado: EstadoApp, onVolver: () -> Unit) {
                             scope.launch {
                                 cargandoIa = true
                                 try {
-                                    val model = Firebase.ai.generativeModel("gemini-1.5-flash")
+                                    val model = Firebase.vertexAI.generativeModel("gemini-1.5-flash")
                                     val prompt = "Escribe una descripción comercial, atractiva y profesional en español para un inmueble tipo $tipoInmueble en la zona ${zonaSeleccionada.nombre} de La Paz, Bolivia, con $dormitoriosText dormitorios, $banosText baños, superficie de $superficieText m², ideal para operación de $tipoOperacion."
                                     val response = model.generateContent(prompt)
                                     descripcionText = response.text ?: descripcionText
