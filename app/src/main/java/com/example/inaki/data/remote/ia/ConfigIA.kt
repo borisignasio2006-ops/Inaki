@@ -1,5 +1,5 @@
 package com.example.inaki.data.remote.ia
 
 object ConfigIA {
-    const val MODELO_GEMINI = "gemini-1.5-flash"
+    const val MODELO_GEMINI = "gemini-2.0-flash"
 }
