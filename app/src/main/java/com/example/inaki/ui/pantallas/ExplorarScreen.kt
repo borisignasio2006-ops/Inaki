@@ -21,6 +21,7 @@ import com.example.inaki.dominio.modelo.RolAnunciante
 import com.example.inaki.ui.mapa.MapaLibre
 import com.example.inaki.ui.mapa.MarcadorMapa
 import com.example.inaki.ui.mapa.TipoMarcador
+import com.example.inaki.ui.viewmodel.BusquedaIAViewModel
 import com.example.inaki.ui.viewmodel.ExplorarViewModel
 import com.example.inaki.ui.viewmodel.IsocronaViewModel
 import com.example.inaki.ui.viewmodel.SesionViewModel
@@ -31,13 +32,16 @@ import java.util.Date
 fun ExplorarScreen(
     sesionViewModel: SesionViewModel,
     explorarViewModel: ExplorarViewModel = viewModel(),
-    isocronaViewModel: IsocronaViewModel = viewModel()
+    isocronaViewModel: IsocronaViewModel = viewModel(),
+    busquedaIAViewModel: BusquedaIAViewModel = viewModel()
 ) {
     val state by explorarViewModel.uiState.collectAsState()
     val isocronaState by isocronaViewModel.uiState.collectAsState()
+    val busquedaIAState by busquedaIAViewModel.uiState.collectAsState()
 
     var mostrarFiltrosSheet by remember { mutableStateOf(false) }
     var mostrarIsocronaSheet by remember { mutableStateOf(false) }
+    var mostrarIASheet by remember { mutableStateOf(false) }
 
     val usuario = sesionViewModel.uiState.collectAsState().value.usuarioActual
 
@@ -48,46 +52,69 @@ fun ExplorarScreen(
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             OutlinedTextField(
                 value = state.textoBusqueda,
                 onValueChange = { explorarViewModel.setTexto(it) },
-                placeholder = { Text("Buscar por título, zona...") },
-                leadingIcon = { Text("🔍", fontSize = 16.sp) },
+                placeholder = { Text("Buscar...", fontSize = 13.sp) },
+                leadingIcon = { Text("🔍", fontSize = 14.sp) },
                 singleLine = true,
                 modifier = Modifier.weight(1f)
             )
 
-            Button(onClick = { mostrarIsocronaSheet = true }) {
-                Text("Cerca de…")
+            IconButton(onClick = { mostrarIASheet = true }) {
+                Text("✨", fontSize = 18.sp)
             }
 
-            Button(onClick = { mostrarFiltrosSheet = true }) {
+            Button(
+                onClick = { mostrarIsocronaSheet = true },
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+            ) {
+                Text("Cerca", fontSize = 12.sp)
+            }
+
+            Button(
+                onClick = { mostrarFiltrosSheet = true },
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+            ) {
                 val numFiltros = state.filtrosActivos.size
-                Text(if (numFiltros > 0) "Filtros ($numFiltros)" else "Filtros")
+                Text(if (numFiltros > 0) "Filtros ($numFiltros)" else "Filtros", fontSize = 12.sp)
             }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        if (isocronaState.filtro != null) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Start
-            ) {
+        // Chips de filtros activos (Isócrona e IA)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            if (isocronaState.filtro != null) {
                 AssistChip(
                     onClick = {
                         isocronaViewModel.limpiar {
                             explorarViewModel.aplicarFiltroExtra("isocrona", null)
                         }
                     },
-                    label = { Text("A ${isocronaState.minutos} min (${isocronaState.perfil.etiqueta}) ✕") }
+                    label = { Text("A ${isocronaState.minutos} min (${isocronaState.perfil.etiqueta}) ✕", fontSize = 11.sp) }
                 )
             }
-            Spacer(modifier = Modifier.height(8.dp))
+
+            if (busquedaIAState.filtroCompuesto != null) {
+                AssistChip(
+                    onClick = {
+                        busquedaIAViewModel.limpiar {
+                            explorarViewModel.aplicarFiltroExtra("ia", null)
+                        }
+                    },
+                    label = { Text("Filtro IA ✨ ✕", fontSize = 11.sp) }
+                )
+            }
         }
+
+        Spacer(modifier = Modifier.height(8.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -243,9 +270,6 @@ fun ExplorarScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(state.anunciosFiltrados) { anuncio ->
-                        val diasSinConfirmar = (System.currentTimeMillis() - anuncio.fechaUltimaConfirmacion.time) / (1000 * 60 * 60 * 24)
-                        val sinConfirmar = diasSinConfirmar > 30
-
                         val esFavorito = usuario?.favoritos?.any { it.anuncio.id == anuncio.id } ?: false
 
                         Card(
@@ -357,6 +381,18 @@ fun ExplorarScreen(
             },
             onCerrar = {
                 mostrarIsocronaSheet = false
+            }
+        )
+    }
+
+    if (mostrarIASheet) {
+        BusquedaIAPanel(
+            busquedaIAViewModel = busquedaIAViewModel,
+            onAplicarFiltro = {
+                explorarViewModel.aplicarFiltroExtra("ia", busquedaIAState.filtroCompuesto)
+            },
+            onCerrar = {
+                mostrarIASheet = false
             }
         )
     }

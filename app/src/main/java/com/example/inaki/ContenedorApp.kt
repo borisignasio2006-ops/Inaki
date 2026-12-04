@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.inaki.data.local.InakiDatabase
 import com.example.inaki.data.local.SemillaDatos
 import com.example.inaki.data.local.repositorios.*
+import com.example.inaki.data.remote.ia.BuscadorIARepositorio
 import com.example.inaki.data.remote.ors.OrsRepositorio
 import com.example.inaki.dominio.abstracciones.*
 import kotlinx.coroutines.CoroutineScope
@@ -53,6 +54,10 @@ class ContenedorApp(context: Context) {
 
     val orsRepositorio: OrsRepositorio by lazy {
         OrsRepositorio()
+    }
+
+    val buscadorIA: BuscadorIARepositorio by lazy {
+        BuscadorIARepositorio()
     }
 
     init {
