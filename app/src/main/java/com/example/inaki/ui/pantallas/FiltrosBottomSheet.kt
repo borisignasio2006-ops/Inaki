@@ -16,7 +16,6 @@ import androidx.compose.ui.unit.sp
 import com.example.inaki.dominio.enums.TipoInmueble
 import com.example.inaki.dominio.filtros.*
 import com.example.inaki.dominio.modelo.Zona
-import com.example.inaki.ui.EstadoApp
 import com.example.inaki.ui.theme.InakiTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -207,9 +206,8 @@ fun FiltrosBottomSheet(
 @Composable
 fun FiltrosBottomSheetPreview() {
     InakiTheme {
-        val estado = remember { EstadoApp() }
         FiltrosBottomSheet(
-            zonas = estado.zonas,
+            zonas = emptyList(),
             filtrosActuales = emptyList(),
             onAplicar = {},
             onCerrar = {}

@@ -16,6 +16,7 @@ import com.example.inaki.ui.viewmodel.SesionViewModel
 @Composable
 fun MainScreen(sesionViewModel: SesionViewModel) {
     var tabSeleccionadaIndex by remember { mutableIntStateOf(0) }
+    var mostrarAsistente by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val state by sesionViewModel.uiState.collectAsState()
 
@@ -27,31 +28,97 @@ fun MainScreen(sesionViewModel: SesionViewModel) {
     }
 
     BackHandler {
-        // Prevent accidental back exit or handle custom back
+        if (mostrarAsistente) {
+            mostrarAsistente = false
+        }
     }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = tabSeleccionadaIndex == 0,
-                    onClick = { tabSeleccionadaIndex = 0 },
-                    icon = { Text("🏠", fontSize = 18.sp) },
-                    label = { Text("Explorar") }
-                )
-                NavigationBarItem(
-                    selected = tabSeleccionadaIndex == 1,
-                    onClick = { tabSeleccionadaIndex = 1 },
-                    icon = { Text("❤️", fontSize = 18.sp) },
-                    label = { Text("Favoritos") }
-                )
-                NavigationBarItem(
-                    selected = tabSeleccionadaIndex == 2,
-                    onClick = { tabSeleccionadaIndex = 2 },
-                    icon = { Text("👤", fontSize = 18.sp) },
-                    label = { Text("Perfil") }
-                )
+            if (!mostrarAsistente) {
+                NavigationBar {
+                    when (state.modoActivo) {
+                        ModoApp.BUSCADOR -> {
+                            NavigationBarItem(
+                                selected = tabSeleccionadaIndex == 0,
+                                onClick = { tabSeleccionadaIndex = 0 },
+                                icon = { Text("🏠", fontSize = 18.sp) },
+                                label = { Text("Explorar") }
+                            )
+                            NavigationBarItem(
+                                selected = tabSeleccionadaIndex == 1,
+                                onClick = { tabSeleccionadaIndex = 1 },
+                                icon = { Text("❤️", fontSize = 18.sp) },
+                                label = { Text("Favoritos") }
+                            )
+                            NavigationBarItem(
+                                selected = tabSeleccionadaIndex == 2,
+                                onClick = { tabSeleccionadaIndex = 2 },
+                                icon = { Text("🔔", fontSize = 18.sp) },
+                                label = { Text("Alertas") }
+                            )
+                            NavigationBarItem(
+                                selected = tabSeleccionadaIndex == 3,
+                                onClick = { tabSeleccionadaIndex = 3 },
+                                icon = { Text("💬", fontSize = 18.sp) },
+                                label = { Text("Consultas") }
+                            )
+                            NavigationBarItem(
+                                selected = tabSeleccionadaIndex == 4,
+                                onClick = { tabSeleccionadaIndex = 4 },
+                                icon = { Text("👤", fontSize = 18.sp) },
+                                label = { Text("Perfil") }
+                            )
+                        }
+                        ModoApp.ANUNCIANTE -> {
+                            NavigationBarItem(
+                                selected = tabSeleccionadaIndex == 0,
+                                onClick = { tabSeleccionadaIndex = 0 },
+                                icon = { Text("📋", fontSize = 18.sp) },
+                                label = { Text("Mis Anuncios") }
+                            )
+                            NavigationBarItem(
+                                selected = tabSeleccionadaIndex == 1,
+                                onClick = { tabSeleccionadaIndex = 1 },
+                                icon = { Text("💬", fontSize = 18.sp) },
+                                label = { Text("Consultas") }
+                            )
+                            NavigationBarItem(
+                                selected = tabSeleccionadaIndex == 2,
+                                onClick = { tabSeleccionadaIndex = 2 },
+                                icon = { Text("🛡️", fontSize = 18.sp) },
+                                label = { Text("Verificación") }
+                            )
+                            NavigationBarItem(
+                                selected = tabSeleccionadaIndex == 3,
+                                onClick = { tabSeleccionadaIndex = 3 },
+                                icon = { Text("⭐", fontSize = 18.sp) },
+                                label = { Text("Planes") }
+                            )
+                        }
+                        ModoApp.ADMINISTRADOR -> {
+                            NavigationBarItem(
+                                selected = tabSeleccionadaIndex == 0,
+                                onClick = { tabSeleccionadaIndex = 0 },
+                                icon = { Text("⚖️", fontSize = 18.sp) },
+                                label = { Text("Moderación") }
+                            )
+                            NavigationBarItem(
+                                selected = tabSeleccionadaIndex == 1,
+                                onClick = { tabSeleccionadaIndex = 1 },
+                                icon = { Text("🛡️", fontSize = 18.sp) },
+                                label = { Text("Verif. Admin") }
+                            )
+                            NavigationBarItem(
+                                selected = tabSeleccionadaIndex == 2,
+                                onClick = { tabSeleccionadaIndex = 2 },
+                                icon = { Text("⚠️", fontSize = 18.sp) },
+                                label = { Text("Reportes") }
+                            )
+                        }
+                    }
+                }
             }
         }
     ) { innerPadding ->
@@ -60,53 +127,39 @@ fun MainScreen(sesionViewModel: SesionViewModel) {
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            when (state.modoActivo) {
-                ModoApp.BUSCADOR -> {
-                    when (tabSeleccionadaIndex) {
-                        0 -> ExplorarScreen(sesionViewModel)
-                        1 -> FavoritosScreen(sesionViewModel)
-                        2 -> PerfilScreen(sesionViewModel)
-                    }
-                }
-                ModoApp.ANUNCIANTE -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(24.dp),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "Modo Anunciante",
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text("Disponible en el Commit 4")
-                        Spacer(modifier = Modifier.height(24.dp))
-                        Button(onClick = { sesionViewModel.cambiarModo(ModoApp.BUSCADOR) }) {
-                            Text("Volver a Buscador")
+            if (mostrarAsistente) {
+                AsistenteAnuncioScreen(
+                    sesionViewModel = sesionViewModel,
+                    onVolver = { mostrarAsistente = false }
+                )
+            } else {
+                when (state.modoActivo) {
+                    ModoApp.BUSCADOR -> {
+                        when (tabSeleccionadaIndex) {
+                            0 -> ExplorarScreen(sesionViewModel)
+                            1 -> FavoritosScreen(sesionViewModel)
+                            2 -> AlertasScreen(sesionViewModel)
+                            3 -> ConsultasScreen(sesionViewModel)
+                            4 -> PerfilScreen(sesionViewModel)
                         }
                     }
-                }
-                ModoApp.ADMINISTRADOR -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(24.dp),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "Modo Administrador",
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text("Disponible en el Commit 4")
-                        Spacer(modifier = Modifier.height(24.dp))
-                        Button(onClick = { sesionViewModel.cambiarModo(ModoApp.BUSCADOR) }) {
-                            Text("Volver a Buscador")
+                    ModoApp.ANUNCIANTE -> {
+                        when (tabSeleccionadaIndex) {
+                            0 -> MisAnunciosScreen(
+                                sesionViewModel = sesionViewModel,
+                                onIrANuevoAnuncio = { mostrarAsistente = true },
+                                onIrAPlanes = { tabSeleccionadaIndex = 3 }
+                            )
+                            1 -> ConsultasScreen(sesionViewModel)
+                            2 -> VerificacionScreen(sesionViewModel)
+                            3 -> PlanesScreen(sesionViewModel)
+                        }
+                    }
+                    ModoApp.ADMINISTRADOR -> {
+                        when (tabSeleccionadaIndex) {
+                            0 -> AdminModeracionScreen(sesionViewModel)
+                            1 -> AdminVerificacionesScreen(sesionViewModel)
+                            2 -> AdminReportesScreen(sesionViewModel)
                         }
                     }
                 }

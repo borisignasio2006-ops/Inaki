@@ -8,23 +8,21 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.inaki.dominio.enums.EstadoReporte
-import com.example.inaki.dominio.modelo.Reporte
-import com.example.inaki.ui.EstadoApp
-import com.example.inaki.ui.theme.InakiTheme
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.inaki.ui.viewmodel.AdminViewModel
+import com.example.inaki.ui.viewmodel.SesionViewModel
 import java.text.SimpleDateFormat
 import java.util.Locale
 
 @Composable
-fun AdminReportesScreen(estado: EstadoApp) {
-    estado.revision
+fun AdminReportesScreen(
+    sesionViewModel: SesionViewModel,
+    adminViewModel: AdminViewModel = viewModel()
+) {
+    val adminState by adminViewModel.uiState.collectAsState()
     val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.forLanguageTag("es-BO"))
-
-    val reportes = estado.usuarios.flatMap { u -> u.reportes.map { Pair(u, it) } }
-        .filter { it.second.estado == EstadoReporte.ABIERTO || it.second.estado == EstadoReporte.EN_REVISION }
 
     Column(
         modifier = Modifier
@@ -32,93 +30,42 @@ fun AdminReportesScreen(estado: EstadoApp) {
             .padding(16.dp)
     ) {
         Text(
-            text = "Gestión de Reportes",
+            text = "Resolución de Reportes",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        if (reportes.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .weight(1f),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("No hay reportes abiertos", style = MaterialTheme.typography.bodyLarge)
+        if (adminState.reportes.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize().weight(1f), contentAlignment = Alignment.Center) {
+                Text("No hay reportes de usuarios")
             }
         } else {
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .weight(1f),
+                modifier = Modifier.fillMaxSize().weight(1f),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(reportes) { pair ->
-                    val usuario = pair.first
-                    val reporte = pair.second
-
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                    ) {
+                items(adminState.reportes) { reporte ->
+                    Card(modifier = Modifier.fillMaxWidth()) {
                         Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
+                            modifier = Modifier.fillMaxWidth().padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = "Motivo: ${reporte.motivo}",
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 16.sp
-                                )
-                                AssistChip(
-                                    onClick = {},
-                                    label = { Text(reporte.estado.name, fontSize = 10.sp) }
-                                )
-                            }
-                            Text("Anuncio: ${reporte.anuncio.titulo}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                            Text("Reportado por: ${usuario.nombre}", style = MaterialTheme.typography.bodySmall)
-                            Text("Descripción: \"${reporte.descripcion}\"", style = MaterialTheme.typography.bodySmall)
-                            Text("Fecha: ${dateFormat.format(reporte.fecha)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(text = "Motivo: ${reporte.motivo}", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            Text(text = "Descripción: ${reporte.descripcion}")
+                            Text(text = "Estado: ${reporte.estado}")
+                            Text(text = "Fecha: ${dateFormat.format(reporte.fecha)}")
 
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.End,
-                                verticalAlignment = Alignment.CenterVertically
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                if (reporte.estado == EstadoReporte.ABIERTO) {
-                                    TextButton(onClick = {
-                                        reporte.estado = EstadoReporte.EN_REVISION
-                                        estado.notificarCambio()
-                                        estado.mostrarMensaje("Reporte tomado en revisión")
-                                    }) {
-                                        Text("Tomar")
-                                    }
+                                Button(onClick = { adminViewModel.resolverReporte(reporte.id, true) }) {
+                                    Text("Resolver")
                                 }
-                                TextButton(
-                                    onClick = {
-                                        reporte.estado = EstadoReporte.DESCARTADO
-                                        estado.notificarCambio()
-                                        estado.mostrarMensaje("Reporte descartado")
-                                    },
-                                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                                ) {
+                                OutlinedButton(onClick = { adminViewModel.resolverReporte(reporte.id, false) }) {
                                     Text("Descartar")
-                                }
-                                Button(onClick = {
-                                    reporte.estado = EstadoReporte.RESUELTO
-                                    reporte.anuncio.cerrar()
-                                    estado.notificarCambio()
-                                    estado.mostrarMensaje("Reporte resuelto y anuncio cerrado")
-                                }) {
-                                    Text("Resolver y cerrar anuncio")
                                 }
                             }
                         }
@@ -126,14 +73,5 @@ fun AdminReportesScreen(estado: EstadoApp) {
                 }
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun AdminReportesScreenPreview() {
-    InakiTheme {
-        val estado = remember { EstadoApp() }
-        AdminReportesScreen(estado = estado)
     }
 }

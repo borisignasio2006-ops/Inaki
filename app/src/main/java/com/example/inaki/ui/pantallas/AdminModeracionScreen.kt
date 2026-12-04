@@ -8,17 +8,18 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.inaki.dominio.modelo.*
-import com.example.inaki.ui.EstadoApp
-import com.example.inaki.ui.theme.InakiTheme
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.inaki.ui.viewmodel.AdminViewModel
+import com.example.inaki.ui.viewmodel.SesionViewModel
 
 @Composable
-fun AdminModeracionScreen(estado: EstadoApp) {
-    estado.revision
-    val anuncios = estado.anuncios
+fun AdminModeracionScreen(
+    sesionViewModel: SesionViewModel,
+    adminViewModel: AdminViewModel = viewModel()
+) {
+    val adminState by adminViewModel.uiState.collectAsState()
 
     Column(
         modifier = Modifier
@@ -33,95 +34,33 @@ fun AdminModeracionScreen(estado: EstadoApp) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        if (anuncios.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .weight(1f),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("No hay anuncios en el sistema", style = MaterialTheme.typography.bodyLarge)
+        if (adminState.anuncios.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize().weight(1f), contentAlignment = Alignment.Center) {
+                Text("No hay anuncios para moderar")
             }
         } else {
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .weight(1f),
+                modifier = Modifier.fillMaxSize().weight(1f),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(anuncios) { anuncio ->
-                    val estadoStr = when (anuncio.estado) {
-                        is Borrador -> "Borrador"
-                        is Publicado -> "Publicado"
-                        is Pausado -> "Pausado"
-                        is Cerrado -> "Cerrado"
-                        else -> "Desconocido"
-                    }
-                    val duenho = estado.usuarios.find { u -> u.anuncios.any { it.id == anuncio.id } }
-
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                    ) {
+                items(adminState.anuncios) { anuncio ->
+                    Card(modifier = Modifier.fillMaxWidth()) {
                         Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
+                            modifier = Modifier.fillMaxWidth().padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = anuncio.titulo,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 16.sp,
-                                    modifier = Modifier.weight(1f),
-                                    maxLines = 1
-                                )
-                                AssistChip(
-                                    onClick = {},
-                                    label = { Text(estadoStr, fontSize = 10.sp) }
-                                )
-                            }
-                            Text("Propietario: ${duenho?.nombre ?: "Desconocido"}", style = MaterialTheme.typography.bodySmall)
-                            Text(formatPrecio(anuncio.condicion.moneda, anuncio.condicion.obtenerPrecioReferencia()), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                            Text(text = anuncio.titulo, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            Text(text = "Estado: ${anuncio.estado.javaClass.simpleName}")
 
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.End
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                if (anuncio.estado is Publicado) {
-                                    TextButton(onClick = {
-                                        anuncio.pausar()
-                                        estado.notificarCambio()
-                                        estado.mostrarMensaje("Anuncio pausado por moderación")
-                                    }) {
-                                        Text("Pausar")
-                                    }
+                                Button(onClick = { adminViewModel.moderarAnuncio(anuncio, true) }) {
+                                    Text("Aprobar")
                                 }
-                                if (anuncio.estado is Pausado) {
-                                    TextButton(onClick = {
-                                        anuncio.publicar()
-                                        estado.notificarCambio()
-                                        estado.mostrarMensaje("Anuncio reactivado")
-                                    }) {
-                                        Text("Reactivar")
-                                    }
-                                }
-                                if (anuncio.estado !is Cerrado) {
-                                    TextButton(
-                                        onClick = {
-                                            anuncio.cerrar()
-                                            estado.notificarCambio()
-                                            estado.mostrarMensaje("Anuncio cerrado por moderación")
-                                        },
-                                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                                    ) {
-                                        Text("Cerrar")
-                                    }
+                                OutlinedButton(onClick = { adminViewModel.moderarAnuncio(anuncio, false) }) {
+                                    Text("Rechazar")
                                 }
                             }
                         }
@@ -129,14 +68,5 @@ fun AdminModeracionScreen(estado: EstadoApp) {
                 }
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun AdminModeracionScreenPreview() {
-    InakiTheme {
-        val estado = remember { EstadoApp() }
-        AdminModeracionScreen(estado = estado)
     }
 }

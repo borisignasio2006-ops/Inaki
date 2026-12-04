@@ -1,19 +1,27 @@
 package com.example.inaki.dominio.servicios
 
 import com.example.inaki.dominio.abstracciones.IAlmacenamientoArchivos
-import com.example.inaki.dominio.abstracciones.IRepositorio
+import com.example.inaki.dominio.abstracciones.IAnuncioRepositorio
+import com.example.inaki.dominio.abstracciones.IUsuarioRepositorio
 import com.example.inaki.dominio.modelo.Anuncio
+import java.util.Date
 
 class ServicioAnuncios(
-    private val repositorio: IRepositorio<Anuncio>,
+    private val anuncioRepositorio: IAnuncioRepositorio,
     private val almacenamiento: IAlmacenamientoArchivos,
     private val servicioAlertas: ServicioAlertas
 ) {
-    fun crear(datos: Map<String, String>): Anuncio {
-        TODO("Fase de lógica")
+    suspend fun crear(duenoId: Int, anuncio: Anuncio, usuarioRepositorio: IUsuarioRepositorio): Int {
+        val id = anuncioRepositorio.guardar(anuncio, duenoId)
+        if (anuncio.estado is com.example.inaki.dominio.modelo.Publicado) {
+            servicioAlertas.evaluarCoincidencias(anuncio, usuarioRepositorio)
+        }
+        return id
     }
 
-    fun confirmarDisponibilidad(id: Int) {
-        TODO("Fase de lógica")
+    suspend fun confirmarDisponibilidad(anuncioId: Int) {
+        val anuncio = anuncioRepositorio.obtenerPorId(anuncioId) ?: return
+        anuncio.fechaUltimaConfirmacion = Date()
+        anuncioRepositorio.actualizarEstado(anuncio)
     }
 }
