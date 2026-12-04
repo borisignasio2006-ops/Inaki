@@ -22,6 +22,7 @@ import com.example.inaki.ui.mapa.MapaLibre
 import com.example.inaki.ui.mapa.MarcadorMapa
 import com.example.inaki.ui.mapa.TipoMarcador
 import com.example.inaki.ui.viewmodel.ExplorarViewModel
+import com.example.inaki.ui.viewmodel.IsocronaViewModel
 import com.example.inaki.ui.viewmodel.SesionViewModel
 import java.util.Date
 
@@ -29,10 +30,14 @@ import java.util.Date
 @Composable
 fun ExplorarScreen(
     sesionViewModel: SesionViewModel,
-    explorarViewModel: ExplorarViewModel = viewModel()
+    explorarViewModel: ExplorarViewModel = viewModel(),
+    isocronaViewModel: IsocronaViewModel = viewModel()
 ) {
     val state by explorarViewModel.uiState.collectAsState()
+    val isocronaState by isocronaViewModel.uiState.collectAsState()
+
     var mostrarFiltrosSheet by remember { mutableStateOf(false) }
+    var mostrarIsocronaSheet by remember { mutableStateOf(false) }
 
     val usuario = sesionViewModel.uiState.collectAsState().value.usuarioActual
 
@@ -55,13 +60,34 @@ fun ExplorarScreen(
                 modifier = Modifier.weight(1f)
             )
 
+            Button(onClick = { mostrarIsocronaSheet = true }) {
+                Text("Cerca de…")
+            }
+
             Button(onClick = { mostrarFiltrosSheet = true }) {
                 val numFiltros = state.filtrosActivos.size
                 Text(if (numFiltros > 0) "Filtros ($numFiltros)" else "Filtros")
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(8.dp))
+
+        if (isocronaState.filtro != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Start
+            ) {
+                AssistChip(
+                    onClick = {
+                        isocronaViewModel.limpiar {
+                            explorarViewModel.aplicarFiltroExtra("isocrona", null)
+                        }
+                    },
+                    label = { Text("A ${isocronaState.minutos} min (${isocronaState.perfil.etiqueta}) ✕") }
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+        }
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -123,15 +149,31 @@ fun ExplorarScreen(
                     .weight(1f)
                     .clip(MaterialTheme.shapes.medium)
             ) {
-                val marcadores = state.anunciosFiltrados.map { anuncio ->
-                    MarcadorMapa(
-                        id = anuncio.id,
-                        latitud = anuncio.inmueble.ubicacion.latitud,
-                        longitud = anuncio.inmueble.ubicacion.longitud,
-                        titulo = anuncio.titulo,
-                        subtitulo = formatPrecio(anuncio.condicion.moneda, anuncio.condicion.obtenerPrecioReferencia()),
-                        esAproximado = anuncio.inmueble.ubicacion.esAproximada,
-                        tipo = TipoMarcador.INMUEBLE
+                val marcadores = mutableListOf<MarcadorMapa>()
+                state.anunciosFiltrados.forEach { anuncio ->
+                    marcadores.add(
+                        MarcadorMapa(
+                            id = anuncio.id,
+                            latitud = anuncio.inmueble.ubicacion.latitud,
+                            longitud = anuncio.inmueble.ubicacion.longitud,
+                            titulo = anuncio.titulo,
+                            subtitulo = formatPrecio(anuncio.condicion.moneda, anuncio.condicion.obtenerPrecioReferencia()),
+                            esAproximado = anuncio.inmueble.ubicacion.esAproximada,
+                            tipo = TipoMarcador.INMUEBLE
+                        )
+                    )
+                }
+
+                isocronaState.puntoReferencia?.let { punto ->
+                    marcadores.add(
+                        MarcadorMapa(
+                            id = -999,
+                            latitud = punto.first,
+                            longitud = punto.second,
+                            titulo = "Punto de referencia",
+                            subtitulo = "${isocronaState.minutos} min (${isocronaState.perfil.etiqueta})",
+                            tipo = TipoMarcador.CENTRO_BUSQUEDA
+                        )
                     )
                 }
 
@@ -139,10 +181,15 @@ fun ExplorarScreen(
                     modifier = Modifier.fillMaxSize(),
                     marcadores = marcadores,
                     marcadorSeleccionadoId = state.anuncioSeleccionadoId,
+                    areaGeoJson = isocronaState.areaGeoJson,
+                    centro = isocronaState.puntoReferencia,
                     onMarcadorClick = { marcador ->
-                        explorarViewModel.seleccionar(marcador.id)
+                        if (marcador.id != -999) {
+                            explorarViewModel.seleccionar(marcador.id)
+                        }
                     },
-                    onMapaClick = { _, _ ->
+                    onMapaClick = { lat, lon ->
+                        isocronaViewModel.elegirPunto(lat, lon)
                         explorarViewModel.seleccionar(null)
                     }
                 )
@@ -233,9 +280,7 @@ fun ExplorarScreen(
                                         ) {
                                             Badge { Text(anuncio.condicion.tipo().name) }
                                             IconButton(
-                                                onClick = {
-                                                    // Favorite toggle can be handled or forwarded
-                                                },
+                                                onClick = {},
                                                 modifier = Modifier.size(24.dp)
                                             ) {
                                                 Text(if (esFavorito) "❤️" else "🤍", fontSize = 16.sp)
@@ -278,22 +323,6 @@ fun ExplorarScreen(
                                                 style = MaterialTheme.typography.bodySmall
                                             )
                                         }
-
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(top = 4.dp),
-                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                        ) {
-                                            if (sinConfirmar) {
-                                                Surface(
-                                                    color = MaterialTheme.colorScheme.errorContainer,
-                                                    shape = MaterialTheme.shapes.extraSmall
-                                                ) {
-                                                    Text("Sin confirmar", fontSize = 10.sp, modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
-                                                }
-                                            }
-                                        }
                                     }
                                 }
                             }
@@ -306,13 +335,28 @@ fun ExplorarScreen(
 
     if (mostrarFiltrosSheet) {
         FiltrosBottomSheet(
-            zonas = emptyList(), // Can pass zones from app container if needed
+            zonas = emptyList(),
             filtrosActuales = state.filtrosActivos,
             onAplicar = { nuevosFiltros ->
                 explorarViewModel.aplicarFiltros(nuevosFiltros)
             },
             onCerrar = {
                 mostrarFiltrosSheet = false
+            }
+        )
+    }
+
+    if (mostrarIsocronaSheet) {
+        IsocronaBottomSheet(
+            isocronaViewModel = isocronaViewModel,
+            onSeleccionarEnMapaClick = {
+                explorarViewModel.setVerMapa(true)
+            },
+            onAplicar = {
+                explorarViewModel.aplicarFiltroExtra("isocrona", isocronaState.filtro)
+            },
+            onCerrar = {
+                mostrarIsocronaSheet = false
             }
         )
     }

@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.inaki.data.local.InakiDatabase
 import com.example.inaki.data.local.SemillaDatos
 import com.example.inaki.data.local.repositorios.*
+import com.example.inaki.data.remote.ors.OrsRepositorio
 import com.example.inaki.dominio.abstracciones.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -48,6 +49,10 @@ class ContenedorApp(context: Context) {
 
     val verificacionRepositorio: IVerificacionRepositorio by lazy {
         VerificacionRepositorioLocal(database.verificacionDao())
+    }
+
+    val orsRepositorio: OrsRepositorio by lazy {
+        OrsRepositorio()
     }
 
     init {
