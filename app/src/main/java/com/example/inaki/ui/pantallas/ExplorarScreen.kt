@@ -1,18 +1,15 @@
 package com.example.inaki.ui.pantallas
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -21,6 +18,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.inaki.dominio.enums.TipoOperacion
 import com.example.inaki.dominio.filtros.FiltroBusqueda
 import com.example.inaki.dominio.modelo.RolAnunciante
+import com.example.inaki.ui.mapa.MapaLibre
+import com.example.inaki.ui.mapa.MarcadorMapa
+import com.example.inaki.ui.mapa.TipoMarcador
 import com.example.inaki.ui.viewmodel.ExplorarViewModel
 import com.example.inaki.ui.viewmodel.SesionViewModel
 import java.util.Date
@@ -121,57 +121,31 @@ fun ExplorarScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .background(MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.medium)
+                    .clip(MaterialTheme.shapes.medium)
             ) {
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    val w = size.width
-                    val h = size.height
-                    val step = 50f
-                    var x = 0f
-                    while (x < w) {
-                        drawLine(Color.LightGray, Offset(x, 0f), Offset(x, h), 1f)
-                        x += step
-                    }
-                    var y = 0f
-                    while (y < h) {
-                        drawLine(Color.LightGray, Offset(0f, y), Offset(w, y), 1f)
-                        y += step
-                    }
+                val marcadores = state.anunciosFiltrados.map { anuncio ->
+                    MarcadorMapa(
+                        id = anuncio.id,
+                        latitud = anuncio.inmueble.ubicacion.latitud,
+                        longitud = anuncio.inmueble.ubicacion.longitud,
+                        titulo = anuncio.titulo,
+                        subtitulo = formatPrecio(anuncio.condicion.moneda, anuncio.condicion.obtenerPrecioReferencia()),
+                        esAproximado = anuncio.inmueble.ubicacion.esAproximada,
+                        tipo = TipoMarcador.INMUEBLE
+                    )
                 }
 
-                val minLat = -16.56
-                val maxLat = -16.48
-                val minLon = -68.14
-                val maxLon = -68.06
-
-                BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                    val boxW = constraints.maxWidth.toFloat()
-                    val boxH = constraints.maxHeight.toFloat()
-
-                    state.anunciosFiltrados.forEach { anuncio ->
-                        val lat = anuncio.inmueble.ubicacion.latitud
-                        val lon = anuncio.inmueble.ubicacion.longitud
-                        val aprox = anuncio.inmueble.ubicacion.esAproximada
-
-                        val nx = ((lon - minLon) / (maxLon - minLon)).toFloat().coerceIn(0.05f, 0.95f)
-                        val ny = 1f - ((lat - minLat) / (maxLat - minLat)).toFloat().coerceIn(0.05f, 0.95f)
-
-                        val px = nx * boxW
-                        val py = ny * boxH
-
-                        Box(
-                            modifier = Modifier
-                                .offset(x = (px / 2.5f).dp, y = (py / 2.5f).dp)
-                                .size(if (aprox) 36.dp else 24.dp)
-                                .clip(CircleShape)
-                                .background(if (aprox) MaterialTheme.colorScheme.secondary.copy(alpha = 0.6f) else MaterialTheme.colorScheme.primary)
-                                .clickable { explorarViewModel.seleccionar(anuncio.id) },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text("📍", fontSize = 12.sp)
-                        }
+                MapaLibre(
+                    modifier = Modifier.fillMaxSize(),
+                    marcadores = marcadores,
+                    marcadorSeleccionadoId = state.anuncioSeleccionadoId,
+                    onMarcadorClick = { marcador ->
+                        explorarViewModel.seleccionar(marcador.id)
+                    },
+                    onMapaClick = { _, _ ->
+                        explorarViewModel.seleccionar(null)
                     }
-                }
+                )
 
                 if (state.anuncioSeleccionadoId != null) {
                     val sel = state.anunciosFiltrados.firstOrNull { it.id == state.anuncioSeleccionadoId }
