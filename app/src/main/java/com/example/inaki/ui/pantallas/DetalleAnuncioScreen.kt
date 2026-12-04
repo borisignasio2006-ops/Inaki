@@ -163,6 +163,12 @@ fun DetalleAnuncioScreen(
                 }
             }
 
+            EntornoCercanoSection(
+                latitud = anuncio.inmueble.ubicacion.latitud,
+                longitud = anuncio.inmueble.ubicacion.longitud,
+                esAproximada = anuncio.inmueble.ubicacion.esAproximada
+            )
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
