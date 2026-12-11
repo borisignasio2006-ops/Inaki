@@ -6,7 +6,7 @@ import java.util.Date
 
 @Entity(tableName = "usuarios")
 data class UsuarioEntity(
-    @PrimaryKey val id: Int,
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val nombre: String,
     val correo: String,
     val telefono: String,

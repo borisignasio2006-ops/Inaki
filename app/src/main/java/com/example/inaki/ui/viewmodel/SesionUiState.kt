@@ -9,5 +9,7 @@ data class SesionUiState(
     val modoActivo: ModoApp = ModoApp.BUSCADOR,
     val pantallaActual: Pantalla = Pantalla.Login,
     val mensaje: String? = null,
-    val cargando: Boolean = false
+    val cargando: Boolean = false,
+    val restaurandoSesion: Boolean = true,
+    val info: String? = null
 )

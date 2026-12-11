@@ -24,7 +24,7 @@ import com.example.inaki.data.local.entidades.*
         VerificacionEntity::class,
         HistorialBusquedaEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 @TypeConverters(Converters::class)

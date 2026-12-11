@@ -39,8 +39,8 @@ class UsuarioRepositorioLocal(
 
     override suspend fun registrar(usuario: Usuario): Int {
         val uEntity = usuario.aEntidad()
-        usuarioDao.insertar(uEntity)
-        return usuario.id
+        val nuevoId = usuarioDao.insertar(uEntity).toInt()
+        return nuevoId
     }
 
     override suspend fun actualizar(usuario: Usuario) {
