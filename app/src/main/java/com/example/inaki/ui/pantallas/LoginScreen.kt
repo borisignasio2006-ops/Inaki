@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.inaki.ui.viewmodel.SesionViewModel
@@ -17,6 +18,7 @@ import com.example.inaki.ui.viewmodel.SesionViewModel
 fun LoginScreen(sesionViewModel: SesionViewModel) {
     var correo by remember { mutableStateOf("") }
     var clave by remember { mutableStateOf("") }
+    var mostrarClave by remember { mutableStateOf(false) }
     val state by sesionViewModel.uiState.collectAsState()
 
     Surface(
@@ -61,19 +63,45 @@ fun LoginScreen(sesionViewModel: SesionViewModel) {
                 label = { Text("Contraseña") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
-                visualTransformation = PasswordVisualTransformation(),
+                visualTransformation = if (mostrarClave) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    TextButton(onClick = { mostrarClave = !mostrarClave }) {
+                        Text(if (mostrarClave) "Ocultar" else "Mostrar")
+                    }
+                },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                TextButton(
+                    onClick = { sesionViewModel.recuperarContrasena(correo) },
+                    enabled = !state.cargando
+                ) {
+                    Text("Olvidé mi contraseña")
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             Button(
                 onClick = {
                     sesionViewModel.iniciarSesion(correo, clave)
                 },
+                enabled = !state.cargando,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Ingresar")
+                if (state.cargando) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text("Ingresar")
+                }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -82,6 +110,7 @@ fun LoginScreen(sesionViewModel: SesionViewModel) {
                 onClick = {
                     sesionViewModel.irARegistro()
                 },
+                enabled = !state.cargando,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Crear cuenta")
@@ -102,26 +131,34 @@ fun LoginScreen(sesionViewModel: SesionViewModel) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Button(
-                    onClick = { sesionViewModel.iniciarSesion("ana@inaki.bo", "1234") },
+                    onClick = { sesionViewModel.iniciarSesion("ana@inaki.bo", "inaki123") },
+                    enabled = !state.cargando,
                     modifier = Modifier.weight(1.0f),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
                 ) {
                     Text("Ana", fontSize = 12.sp)
                 }
                 Button(
-                    onClick = { sesionViewModel.iniciarSesion("carlos@inaki.bo", "1234") },
+                    onClick = { sesionViewModel.iniciarSesion("carlos@inaki.bo", "inaki123") },
+                    enabled = !state.cargando,
                     modifier = Modifier.weight(1.0f),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
                 ) {
                     Text("Carlos", fontSize = 12.sp)
                 }
                 Button(
-                    onClick = { sesionViewModel.iniciarSesion("admin@inaki.bo", "admin") },
+                    onClick = { sesionViewModel.iniciarSesion("admin@inaki.bo", "inaki123") },
+                    enabled = !state.cargando,
                     modifier = Modifier.weight(1.0f),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
                 ) {
                     Text("Admin", fontSize = 12.sp)
                 }
+            }
+
+            if (state.info != null) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(text = state.info!!, color = MaterialTheme.colorScheme.primary)
             }
 
             if (state.mensaje != null) {

@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.inaki.dominio.enums.TipoAnunciante
@@ -23,6 +24,7 @@ fun RegistroScreen(sesionViewModel: SesionViewModel) {
     var correo by remember { mutableStateOf("") }
     var telefono by remember { mutableStateOf("") }
     var clave by remember { mutableStateOf("") }
+    var mostrarClave by remember { mutableStateOf(false) }
     var quierePublicar by remember { mutableStateOf(false) }
     var tipoAnunciante by remember { mutableStateOf(TipoAnunciante.PROPIETARIO) }
 
@@ -33,7 +35,10 @@ fun RegistroScreen(sesionViewModel: SesionViewModel) {
             TopAppBar(
                 title = { Text("Crear Cuenta") },
                 navigationIcon = {
-                    IconButton(onClick = { sesionViewModel.irALogin() }) {
+                    IconButton(
+                        onClick = { sesionViewModel.irALogin() },
+                        enabled = !state.cargando
+                    ) {
                         Text("❌", fontSize = 18.sp)
                     }
                 }
@@ -78,9 +83,15 @@ fun RegistroScreen(sesionViewModel: SesionViewModel) {
                 value = clave,
                 onValueChange = { clave = it },
                 label = { Text("Contraseña") },
+                supportingText = { Text("Mínimo 6 caracteres") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
-                visualTransformation = PasswordVisualTransformation(),
+                visualTransformation = if (mostrarClave) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    TextButton(onClick = { mostrarClave = !mostrarClave }) {
+                        Text(if (mostrarClave) "Ocultar" else "Mostrar")
+                    }
+                },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
             )
 
@@ -90,7 +101,8 @@ fun RegistroScreen(sesionViewModel: SesionViewModel) {
             ) {
                 Checkbox(
                     checked = quierePublicar,
-                    onCheckedChange = { quierePublicar = it }
+                    onCheckedChange = { quierePublicar = it },
+                    enabled = !state.cargando
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Quiero publicar anuncios")
@@ -111,6 +123,7 @@ fun RegistroScreen(sesionViewModel: SesionViewModel) {
                         FilterChip(
                             selected = tipoAnunciante == tipo,
                             onClick = { tipoAnunciante = tipo },
+                            enabled = !state.cargando,
                             label = { Text(tipo.name, fontSize = 11.sp) },
                             modifier = Modifier.weight(1f)
                         )
@@ -131,9 +144,23 @@ fun RegistroScreen(sesionViewModel: SesionViewModel) {
                         tipoAnunciante = if (quierePublicar) tipoAnunciante else null
                     )
                 },
+                enabled = !state.cargando,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Registrarse")
+                if (state.cargando) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text("Registrarse")
+                }
+            }
+
+            if (state.info != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(text = state.info!!, color = MaterialTheme.colorScheme.primary)
             }
 
             if (state.mensaje != null) {

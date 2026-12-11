@@ -102,6 +102,11 @@ fun PerfilScreen(sesionViewModel: SesionViewModel) {
 
         Spacer(modifier = Modifier.height(24.dp))
 
+        Text(
+            text = usuario.correo,
+            style = MaterialTheme.typography.bodyMedium
+        )
+
         Button(
             onClick = { sesionViewModel.cerrarSesion() },
             modifier = Modifier.fillMaxWidth(),
