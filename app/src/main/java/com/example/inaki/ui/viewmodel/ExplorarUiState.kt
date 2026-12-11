@@ -13,6 +13,8 @@ data class ExplorarUiState(
     val filtrosExtra: Map<String, FiltroBusqueda> = emptyMap(),
     val verMapa: Boolean = false,
     val anuncioSeleccionadoId: Int? = null,
+    val historialBusqueda: List<String> = emptyList(),
+    val mostrarHistorial: Boolean = false,
     val cargando: Boolean = false,
     val mensajeError: String? = null
 )

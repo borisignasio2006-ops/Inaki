@@ -21,9 +21,10 @@ import com.example.inaki.data.local.entidades.*
         ConsultaEntity::class,
         VisitaEntity::class,
         ReporteEntity::class,
-        VerificacionEntity::class
+        VerificacionEntity::class,
+        HistorialBusquedaEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -40,6 +41,7 @@ abstract class InakiDatabase : RoomDatabase() {
     abstract fun visitaDao(): VisitaDao
     abstract fun reporteDao(): ReporteDao
     abstract fun verificacionDao(): VerificacionDao
+    abstract fun historialDao(): HistorialDao
 
     companion object {
         @Volatile

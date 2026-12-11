@@ -10,11 +10,11 @@ interface OrsApi {
     @POST("v2/isochrones/{profile}")
     suspend fun getIsochrones(
         @Path("profile") profile: String,
-        @Body request: Map<String, Any>
+        @Body request: JsonObject
     ): Response<JsonObject>
 
     @POST("pois")
     suspend fun getPois(
-        @Body request: Map<String, Any>
+        @Body request: JsonObject
     ): Response<PoiResponse>
 }

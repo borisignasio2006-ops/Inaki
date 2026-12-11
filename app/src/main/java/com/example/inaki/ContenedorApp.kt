@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.inaki.data.local.InakiDatabase
 import com.example.inaki.data.local.SemillaDatos
 import com.example.inaki.data.local.repositorios.*
+import com.example.inaki.data.remote.auth.AutenticacionFirebase
 import com.example.inaki.data.remote.ia.BuscadorIARepositorio
 import com.example.inaki.data.remote.ors.OrsRepositorio
 import com.example.inaki.dominio.abstracciones.*
@@ -52,12 +53,24 @@ class ContenedorApp(context: Context) {
         VerificacionRepositorioLocal(database.verificacionDao())
     }
 
+    val historialRepositorio: IHistorialRepositorio by lazy {
+        HistorialRepositorioLocal(database.historialDao())
+    }
+
     val orsRepositorio: OrsRepositorio by lazy {
         OrsRepositorio()
     }
 
     val buscadorIA: BuscadorIARepositorio by lazy {
         BuscadorIARepositorio()
+    }
+
+    val buscadorIARepositorio: BuscadorIARepositorio by lazy {
+        buscadorIA
+    }
+
+    val autenticacionRemota: IAutenticacionRemota by lazy {
+        AutenticacionFirebase()
     }
 
     init {

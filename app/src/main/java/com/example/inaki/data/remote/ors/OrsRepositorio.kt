@@ -29,10 +29,11 @@ class OrsRepositorio {
 
         try {
             val segundos = minutos * 60
-            val requestBody = mapOf(
+            val rawMap = mapOf(
                 "locations" to listOf(listOf(longitud, latitud)),
                 "range" to listOf(segundos)
             )
+            val requestBody = gson.toJsonTree(rawMap).asJsonObject
 
             val response = api.getIsochrones(perfil.valor, requestBody)
             if (response.isSuccessful && response.body() != null) {
@@ -97,7 +98,7 @@ class OrsRepositorio {
         }
 
         try {
-            val requestBody = mapOf(
+            val rawMap = mapOf(
                 "request" to "pois",
                 "geometry" to mapOf(
                     "geojson" to mapOf(
@@ -112,6 +113,7 @@ class OrsRepositorio {
                 "limit" to limite,
                 "sortby" to "distance"
             )
+            val requestBody = gson.toJsonTree(rawMap).asJsonObject
 
             val response = api.getPois(requestBody)
             if (response.isSuccessful && response.body() != null) {

@@ -61,6 +61,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.coroutines.play.services)
 
     // Room & KSP
     implementation(libs.room.runtime)
@@ -77,6 +78,7 @@ dependencies {
 
     // Firebase
     implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
     implementation("com.google.firebase:firebase-vertexai")
     implementation("com.google.firebase:firebase-appcheck-debug")
 

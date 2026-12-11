@@ -13,12 +13,16 @@ import kotlinx.coroutines.launch
 class ExplorarViewModel(application: Application) : AndroidViewModel(application) {
     private val contenedor = (application as InakiApp).contenedor
     private val anuncioRepositorio = contenedor.anuncioRepositorio
+    private val historialRepositorio = contenedor.historialRepositorio
+
+    private val usuarioIdDemo = 1
 
     private val _uiState = MutableStateFlow(ExplorarUiState())
     val uiState: StateFlow<ExplorarUiState> = _uiState.asStateFlow()
 
     init {
         observarAnuncios()
+        observarHistorial()
     }
 
     private fun observarAnuncios() {
@@ -45,6 +49,14 @@ class ExplorarViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    private fun observarHistorial() {
+        viewModelScope.launch {
+            historialRepositorio.observarHistorial(usuarioIdDemo).collect { historial ->
+                _uiState.update { it.copy(historialBusqueda = historial) }
+            }
+        }
+    }
+
     fun setTexto(texto: String) {
         _uiState.update { current ->
             val filtrados = filtrarYOrdenar(
@@ -56,6 +68,24 @@ class ExplorarViewModel(application: Application) : AndroidViewModel(application
             )
             current.copy(textoBusqueda = texto, anunciosFiltrados = filtrados)
         }
+    }
+
+    fun ejecutarBusqueda(termino: String) {
+        setTexto(termino)
+        viewModelScope.launch {
+            historialRepositorio.guardarBusqueda(usuarioIdDemo, termino)
+        }
+        setMostrarHistorial(false)
+    }
+
+    fun limpiarHistorial() {
+        viewModelScope.launch {
+            historialRepositorio.limpiarHistorial(usuarioIdDemo)
+        }
+    }
+
+    fun setMostrarHistorial(mostrar: Boolean) {
+        _uiState.update { it.copy(mostrarHistorial = mostrar) }
     }
 
     fun setOperacion(op: TipoOperacion?) {
@@ -130,8 +160,6 @@ class ExplorarViewModel(application: Application) : AndroidViewModel(application
 
             coincideTexto && coincideOp && cumpleBottomSheet && cumpleExtra
         }
-
-        // Return filtered list (can be sorted or ordered as required)
         return lista
     }
 }

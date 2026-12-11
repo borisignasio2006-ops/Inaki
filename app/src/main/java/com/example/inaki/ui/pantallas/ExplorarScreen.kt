@@ -5,18 +5,20 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.inaki.dominio.enums.TipoOperacion
-import com.example.inaki.dominio.filtros.FiltroBusqueda
 import com.example.inaki.dominio.modelo.RolAnunciante
 import com.example.inaki.ui.mapa.MapaLibre
 import com.example.inaki.ui.mapa.MarcadorMapa
@@ -50,37 +52,87 @@ fun ExplorarScreen(
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            OutlinedTextField(
-                value = state.textoBusqueda,
-                onValueChange = { explorarViewModel.setTexto(it) },
-                placeholder = { Text("Buscar...", fontSize = 13.sp) },
-                leadingIcon = { Text("🔍", fontSize = 14.sp) },
-                singleLine = true,
-                modifier = Modifier.weight(1f)
-            )
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = state.textoBusqueda,
+                    onValueChange = { 
+                        explorarViewModel.setTexto(it)
+                        explorarViewModel.setMostrarHistorial(true)
+                    },
+                    placeholder = { Text("Buscar inmobiliaria, zona...", fontSize = 13.sp) },
+                    leadingIcon = { Text("🔍", fontSize = 14.sp) },
+                    trailingIcon = {
+                        if (state.textoBusqueda.isNotBlank()) {
+                            IconButton(onClick = { explorarViewModel.ejecutarBusqueda(state.textoBusqueda) }) {
+                                Text("🔎", fontSize = 14.sp)
+                            }
+                        }
+                    },
+                    singleLine = true,
+                    keyboardActions = KeyboardActions(
+                        onSearch = { explorarViewModel.ejecutarBusqueda(state.textoBusqueda) }
+                    ),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    modifier = Modifier.weight(1f)
+                )
 
-            IconButton(onClick = { mostrarIASheet = true }) {
-                Text("✨", fontSize = 18.sp)
+                IconButton(onClick = { mostrarIASheet = true }) {
+                    Text("✨", fontSize = 18.sp)
+                }
+
+                Button(
+                    onClick = { mostrarIsocronaSheet = true },
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                ) {
+                    Text("Cerca", fontSize = 12.sp)
+                }
+
+                Button(
+                    onClick = { mostrarFiltrosSheet = true },
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                ) {
+                    val numFiltros = state.filtrosActivos.size
+                    Text(if (numFiltros > 0) "Filtros ($numFiltros)" else "Filtros", fontSize = 12.sp)
+                }
             }
 
-            Button(
-                onClick = { mostrarIsocronaSheet = true },
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-            ) {
-                Text("Cerca", fontSize = 12.sp)
-            }
-
-            Button(
-                onClick = { mostrarFiltrosSheet = true },
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-            ) {
-                val numFiltros = state.filtrosActivos.size
-                Text(if (numFiltros > 0) "Filtros ($numFiltros)" else "Filtros", fontSize = 12.sp)
+            if (state.mostrarHistorial && state.historialBusqueda.isNotEmpty()) {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 60.dp)
+                        .zIndex(10f),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+                ) {
+                    Column(modifier = Modifier.padding(8.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Historial de Inmobiliarias / Búsquedas:", fontWeight = FontWeight.Bold, fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
+                            TextButton(onClick = { explorarViewModel.limpiarHistorial() }) {
+                                Text("Borrar", fontSize = 10.sp)
+                            }
+                        }
+                        state.historialBusqueda.forEach { termino ->
+                            ListItem(
+                                headlineContent = { Text(termino, fontSize = 13.sp) },
+                                leadingContent = { Text("🕒", fontSize = 14.sp) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        explorarViewModel.ejecutarBusqueda(termino)
+                                    }
+                            )
+                        }
+                    }
+                }
             }
         }
 

@@ -4,14 +4,18 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.inaki.InakiApp
+import com.example.inaki.data.remote.ors.IsocronaResultado
 import com.example.inaki.data.remote.ors.PerfilTransporte
 import com.example.inaki.dominio.filtros.FiltroIsocrona
 import com.example.inaki.util.Resultado
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class IsocronaUiState(
-    val puntoReferencia: Pair<Double, Double>? = null, // (lat, lon)
+    val puntoReferencia: Pair<Double, Double>? = null, // lat, lon
     val minutos: Int = 15,
     val perfil: PerfilTransporte = PerfilTransporte.A_PIE,
     val areaGeoJson: String? = null,
@@ -54,16 +58,17 @@ class IsocronaViewModel(application: Application) : AndroidViewModel(application
             _uiState.update { it.copy(cargando = true, mensajeError = null) }
             val resultado = orsRepositorio.isocrona(punto.first, punto.second, minutos, perfil)
             when (resultado) {
-                is Resultado.Exito -> {
-                    val filtro = FiltroIsocrona(resultado.datos.anillos)
+                is Resultado.Exito<*> -> {
+                    val datos = resultado.datos as IsocronaResultado
+                    val filtro = FiltroIsocrona(datos.anillos)
                     _uiState.update {
                         it.copy(
                             cargando = false,
-                            areaGeoJson = resultado.datos.geoJsonCrudo,
+                            areaGeoJson = datos.geoJsonCrudo,
                             filtro = filtro
                         )
                     }
-                    onResultado(filtro, resultado.datos.geoJsonCrudo, null)
+                    onResultado(filtro, datos.geoJsonCrudo, null)
                 }
                 is Resultado.Error -> {
                     _uiState.update {
@@ -80,7 +85,12 @@ class IsocronaViewModel(application: Application) : AndroidViewModel(application
 
     fun limpiar(onLimpiar: () -> Unit) {
         _uiState.update {
-            IsocronaUiState()
+            it.copy(
+                puntoReferencia = null,
+                areaGeoJson = null,
+                filtro = null,
+                mensajeError = null
+            )
         }
         onLimpiar()
     }
