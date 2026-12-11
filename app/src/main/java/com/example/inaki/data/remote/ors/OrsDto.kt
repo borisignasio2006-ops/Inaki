@@ -20,3 +20,4 @@ data class PoiFeatureGeometry(
     val type: String?,
     val coordinates: List<Double>? // [lon, lat]
 )
+
