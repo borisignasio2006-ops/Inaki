@@ -11,5 +11,6 @@ interface IAutenticacionRemota {
     suspend fun iniciarSesion(correo: String, clave: String): Resultado<Unit>
     suspend fun registrar(correo: String, clave: String): Resultado<Unit>
     suspend fun enviarCorreoDeRecuperacion(correo: String): Resultado<Unit>
+    suspend fun eliminarCuenta(clave: String): Resultado<Unit>
     fun cerrarSesion()
 }

@@ -34,6 +34,14 @@ class AutenticacionFirebase(
         llamar { auth.createUserWithEmailAndPassword(correo, clave).await() }
     override suspend fun enviarCorreoDeRecuperacion(correo: String) =
         llamar { auth.sendPasswordResetEmail(correo).await() }
+    override suspend fun eliminarCuenta(clave: String) =
+        llamar {
+            val user = auth.currentUser ?: throw IllegalStateException("No hay sesión activa.")
+            val email = user.email ?: throw IllegalStateException("Correo no disponible.")
+            val credential = com.google.firebase.auth.EmailAuthProvider.getCredential(email, clave)
+            user.reauthenticate(credential).await()
+            user.delete().await()
+        }
     override fun cerrarSesion() = auth.signOut()
 
     private fun FirebaseUser.aSesion() = SesionRemota(uid = uid, correo = email.orEmpty())
@@ -52,7 +60,8 @@ class AutenticacionFirebase(
         is FirebaseAuthWeakPasswordException -> "La contraseña es muy débil. Usa al menos 6 caracteres."
         is FirebaseAuthUserCollisionException -> "Ya existe una cuenta con ese correo."
         is FirebaseAuthInvalidUserException -> "No existe una cuenta con ese correo."
-        is FirebaseAuthInvalidCredentialsException -> "Correo o contraseña incorrectos."
+        is FirebaseAuthInvalidCredentialsException -> "Contraseña incorrecta."
+        is com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException -> "Esta operación es sensible y requiere iniciar sesión nuevamente."
         is FirebaseNetworkException -> "No hay conexión a internet. Revisa tu red e inténtalo de nuevo."
         else -> "No se pudo completar la operación. Inténtalo de nuevo."
     }

@@ -2,11 +2,14 @@ package com.example.inaki.ui.pantallas
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.inaki.dominio.modelo.*
@@ -20,6 +23,9 @@ fun PerfilScreen(sesionViewModel: SesionViewModel) {
     val state by sesionViewModel.uiState.collectAsState()
     val usuario = state.usuarioActual ?: return
     val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale("es", "BO"))
+
+    var mostrarDialogoEliminar by remember { mutableStateOf(false) }
+    var claveEliminar by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier
@@ -102,11 +108,6 @@ fun PerfilScreen(sesionViewModel: SesionViewModel) {
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        Text(
-            text = usuario.correo,
-            style = MaterialTheme.typography.bodyMedium
-        )
-
         Button(
             onClick = { sesionViewModel.cerrarSesion() },
             modifier = Modifier.fillMaxWidth(),
@@ -114,5 +115,55 @@ fun PerfilScreen(sesionViewModel: SesionViewModel) {
         ) {
             Text("Cerrar Sesión")
         }
+
+        OutlinedButton(
+            onClick = { mostrarDialogoEliminar = true },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+        ) {
+            Text("Eliminar mi cuenta")
+        }
+
+        if (state.mensaje != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(text = state.mensaje!!, color = MaterialTheme.colorScheme.error)
+        }
+    }
+
+    if (mostrarDialogoEliminar) {
+        AlertDialog(
+            onDismissRequest = { mostrarDialogoEliminar = false },
+            title = { Text("Eliminar cuenta") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Esta acción es irreversible y borrará todos tus datos. Ingresa tu contraseña para confirmar:")
+                    OutlinedTextField(
+                        value = claveEliminar,
+                        onValueChange = { claveEliminar = it },
+                        label = { Text("Contraseña") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        sesionViewModel.eliminarCuenta(claveEliminar)
+                        mostrarDialogoEliminar = false
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                    enabled = !state.cargando
+                ) {
+                    Text("Eliminar permanentemente")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { mostrarDialogoEliminar = false }) {
+                    Text("Cancelar")
+                }
+            }
+        )
     }
 }

@@ -52,4 +52,8 @@ class UsuarioRepositorioLocal(
         val duenoId = usuarioDao.duenoDeAnuncio(anuncioId) ?: return null
         return obtenerPorId(duenoId)
     }
+
+    override suspend fun eliminarDatosCompletosDeUsuario(usuarioId: Int) {
+        usuarioDao.eliminarDatosCompletosDeUsuario(usuarioId)
+    }
 }

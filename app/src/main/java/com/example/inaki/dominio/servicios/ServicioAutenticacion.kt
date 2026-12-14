@@ -107,6 +107,24 @@ class ServicioAutenticacion(
     suspend fun enviarCorreoDeRecuperacion(correo: String): Resultado<Unit> =
         remoto.enviarCorreoDeRecuperacion(correo.trim().lowercase())
 
+    suspend fun eliminarCuenta(correo: String, clave: String): Resultado<Unit> {
+        val resRemoto = remoto.eliminarCuenta(clave)
+        if (resRemoto is Resultado.Error) {
+            return Resultado.Error(resRemoto.mensaje)
+        }
+        return try {
+            val usuario = repositorio.buscarPorCorreo(correo.trim().lowercase())
+            if (usuario != null) {
+                repositorio.eliminarDatosCompletosDeUsuario(usuario.id)
+            }
+            Resultado.Exito(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Resultado.Error("No se pudieron eliminar los datos locales.")
+        }
+    }
+
     fun cerrarSesion() = remoto.cerrarSesion()
 
     private suspend fun perfilLocalPara(correo: String): Usuario {

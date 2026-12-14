@@ -176,6 +176,41 @@ class SesionViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun eliminarCuenta(clave: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(mensaje = null, info = null, cargando = true) }
+            val usuario = _uiState.value.usuarioActual
+            if (usuario == null) {
+                _uiState.update { it.copy(mensaje = "No hay usuario activo.", cargando = false) }
+                return@launch
+            }
+            if (clave.length < 6) {
+                _uiState.update { it.copy(mensaje = "Escribe tu contraseña actual.", cargando = false) }
+                return@launch
+            }
+            val resultado = servicioAutenticacion.eliminarCuenta(usuario.correo, clave)
+            when (resultado) {
+                is Resultado.Exito -> {
+                    cerrarSesion()
+                    _uiState.update {
+                        it.copy(
+                            usuarioActual = null,
+                            modoActivo = ModoApp.BUSCADOR,
+                            pantallaActual = Pantalla.Login,
+                            mensaje = "Tu cuenta ha sido eliminada con éxito.",
+                            cargando = false
+                        )
+                    }
+                }
+                is Resultado.Error -> {
+                    _uiState.update {
+                        it.copy(mensaje = resultado.mensaje, cargando = false)
+                    }
+                }
+            }
+        }
+    }
+
     fun cambiarModo(nuevoModo: ModoApp) {
         val u = _uiState.value.usuarioActual ?: return
         val tienePermiso = when (nuevoModo) {

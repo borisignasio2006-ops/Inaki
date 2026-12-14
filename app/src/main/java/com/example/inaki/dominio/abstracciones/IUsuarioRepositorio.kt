@@ -10,4 +10,5 @@ interface IUsuarioRepositorio {
     suspend fun registrar(usuario: Usuario): Int
     suspend fun actualizar(usuario: Usuario)
     suspend fun duenoDeAnuncio(anuncioId: Int): Usuario?
+    suspend fun eliminarDatosCompletosDeUsuario(usuarioId: Int)
 }
