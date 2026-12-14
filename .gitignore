@@ -13,3 +13,10 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Llaves y bundles para publicación
+keystore.properties
+*.jks
+*.keystore
+*.aab
+*.apk

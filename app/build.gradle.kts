@@ -15,6 +15,13 @@ if (localPropertiesFile.exists()) {
 }
 val orsApiKey = localProperties.getProperty("ORS_API_KEY", "")
 
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties()
+val hasKeystoreProps = keystorePropertiesFile.exists()
+if (hasKeystoreProps) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+}
+
 android {
     namespace = "com.example.inaki"
     compileSdk {
@@ -32,12 +39,31 @@ android {
         buildConfigField("String", "ORS_API_KEY", "\"$orsApiKey\"")
     }
 
+    signingConfigs {
+        if (hasKeystoreProps) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (hasKeystoreProps) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+            isShrinkResources = true
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
     compileOptions {
