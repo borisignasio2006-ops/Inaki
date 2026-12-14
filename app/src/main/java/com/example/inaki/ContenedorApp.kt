@@ -74,8 +74,10 @@ class ContenedorApp(context: Context) {
     }
 
     init {
-        CoroutineScope(Dispatchers.IO).launch {
-            SemillaDatos.sembrarSiEstaVacio(database)
+        if (BuildConfig.DEBUG) {
+            CoroutineScope(Dispatchers.IO).launch {
+                SemillaDatos.sembrarSiEstaVacio(database)
+            }
         }
     }
 }

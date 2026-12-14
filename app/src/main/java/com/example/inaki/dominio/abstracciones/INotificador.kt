@@ -1,6 +1,7 @@
 package com.example.inaki.dominio.abstracciones
 
 import android.util.Log
+import com.example.inaki.BuildConfig
 
 interface INotificador {
     fun enviar(destinatario: String, mensaje: String)
@@ -8,18 +9,24 @@ interface INotificador {
 
 class NotificadorEmail : INotificador {
     override fun enviar(destinatario: String, mensaje: String) {
-        Log.d("NotificadorEmail", "Enviando a $destinatario: $mensaje")
+        if (BuildConfig.DEBUG) {
+            Log.d("NotificadorEmail", "Enviando a $destinatario: $mensaje")
+        }
     }
 }
 
 class NotificadorWhatsApp : INotificador {
     override fun enviar(destinatario: String, mensaje: String) {
-        Log.d("NotificadorWhatsApp", "Enviando a $destinatario: $mensaje")
+        if (BuildConfig.DEBUG) {
+            Log.d("NotificadorWhatsApp", "Enviando a $destinatario: $mensaje")
+        }
     }
 }
 
 class NotificadorPush : INotificador {
     override fun enviar(destinatario: String, mensaje: String) {
-        Log.d("NotificadorPush", "Enviando a $destinatario: $mensaje")
+        if (BuildConfig.DEBUG) {
+            Log.d("NotificadorPush", "Enviando a $destinatario: $mensaje")
+        }
     }
 }

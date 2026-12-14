@@ -22,10 +22,10 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.inaki"
+        applicationId = "com.UPB.inaki"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
+        versionCode = 1 // versionCode debe subir en cada subida a Play
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -80,11 +80,13 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation("com.google.firebase:firebase-vertexai")
-    implementation("com.google.firebase:firebase-appcheck-debug")
+
+    debugImplementation(libs.firebase.appcheck.debug)
+    releaseImplementation(libs.firebase.appcheck.playintegrity)
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(platform(libs.androidx.compose.ui.test.junit4))
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
