@@ -32,7 +32,7 @@ object RetrofitOrsInstance {
 
     val api: OrsApi by lazy {
         Retrofit.Builder()
-            .baseUrl("https://api.openrouteservice.org/")
+            .baseUrl("https://api.heigit.org/")
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .build()

@@ -1,5 +1,6 @@
 package com.example.inaki.data.remote.ors
 
+import android.util.Log
 import com.example.inaki.BuildConfig
 import com.example.inaki.util.Resultado
 import com.google.gson.Gson
@@ -68,7 +69,11 @@ class OrsRepositorio {
                 Resultado.Exito(resultado)
             } else {
                 val code = response.code()
+                if (BuildConfig.DEBUG) {
+                    Log.e("ORS", "Código: $code, Error: ${response.errorBody()?.string()}")
+                }
                 val mensajeError = when (code) {
+                    410 -> "El servicio de rutas cambió de dirección. Actualiza la app."
                     401, 403 -> "Clave de API de OpenRouteService inválida o sin autorización"
                     429 -> "Demasiadas peticiones o cuota diaria de OpenRouteService agotada"
                     400, 404 -> "Solicitud inválida a OpenRouteService"
@@ -143,7 +148,11 @@ class OrsRepositorio {
                 Resultado.Exito(listaPois)
             } else {
                 val code = response.code()
+                if (BuildConfig.DEBUG) {
+                    Log.e("ORS", "Código: $code, Error: ${response.errorBody()?.string()}")
+                }
                 val mensajeError = when (code) {
+                    410 -> "El servicio de rutas cambió de dirección. Actualiza la app."
                     401, 403 -> "Clave de API de OpenRouteService inválida o sin autorización"
                     429 -> "Demasiadas peticiones o cuota diaria de OpenRouteService agotada"
                     400, 404 -> "Solicitud inválida a OpenRouteService"

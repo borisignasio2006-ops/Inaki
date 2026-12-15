@@ -1,12 +1,15 @@
 package com.example.inaki.data.remote.ia
 
+import android.util.Log
+import com.example.inaki.BuildConfig
 import com.example.inaki.dominio.enums.Moneda
 import com.example.inaki.dominio.enums.TipoInmueble
 import com.example.inaki.dominio.enums.TipoOperacion
 import com.example.inaki.util.Resultado
 import com.google.firebase.Firebase
-import com.google.firebase.vertexai.type.generationConfig
-import com.google.firebase.vertexai.vertexAI
+import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.GenerativeBackend
+import com.google.firebase.ai.type.generationConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -54,10 +57,8 @@ class BuscadorIARepositorio {
                 responseMimeType = "application/json"
             }
 
-            val generativeModel = Firebase.vertexAI.generativeModel(
-                modelName = ConfigIA.MODELO_GEMINI,
-                generationConfig = config
-            )
+            val generativeModel = Firebase.ai(backend = GenerativeBackend.googleAI())
+                .generativeModel(modelName = ConfigIA.MODELO_GEMINI, generationConfig = config)
 
             val fullPrompt = "$systemInstruction\n\nTexto del usuario: \"$texto\""
             val response = generativeModel.generateContent(fullPrompt)
@@ -113,7 +114,10 @@ class BuscadorIARepositorio {
                 Resultado.Exito(criterios)
             }
         } catch (e: Exception) {
-            Resultado.Error("Error al consultar la IA: ${e.localizedMessage ?: "Consulte la cuota de Firebase / Gemini API"}")
+            if (BuildConfig.DEBUG) {
+                Log.e("BuscadorIA", "Error al consultar la IA", e)
+            }
+            Resultado.Error("El servicio de IA no está disponible en este momento. Inténtalo más tarde.")
         }
     }
 }

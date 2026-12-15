@@ -7,13 +7,13 @@ import retrofit2.http.POST
 import retrofit2.http.Path
 
 interface OrsApi {
-    @POST("v2/isochrones/{profile}")
+    @POST("openrouteservice/v2/isochrones/{profile}")
     suspend fun getIsochrones(
         @Path("profile") profile: String,
         @Body request: JsonObject
     ): Response<JsonObject>
 
-    @POST("pois")
+    @POST("openpoiservice/v0/pois")
     suspend fun getPois(
         @Body request: JsonObject
     ): Response<PoiResponse>
